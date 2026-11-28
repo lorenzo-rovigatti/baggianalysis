@@ -1,6 +1,12 @@
 # The C++ core library. It must never depend on Python or nanobind.
 
 add_library(ba_core STATIC
+	src/data/Box.cpp
+	src/data/Builder.cpp
+	src/data/Frame.cpp
+	src/data/Property.cpp
+	src/data/Topology.cpp
+	src/data/TypeMap.cpp
 	src/utils/Logger.cpp
 )
 add_library(baggianalysis::core ALIAS ba_core)
