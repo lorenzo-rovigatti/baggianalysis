@@ -4,8 +4,29 @@ Baggianalysis is a library aimed at simplifying the analysis of particle-based s
 
 The documentation can be found [here](https://lorenzo-rovigatti.github.io/baggianalysis/).
 
+> **This branch contains baggianalysis v2, which is under development.** See [docs/design/v2.md](docs/design/v2.md) for the design and the migration plan. The v1 sources are kept for reference in `legacy/v1` and are not built; use the `master` branch for v1.
+
+## Building v2
+
+Install the Python package (this also builds the C++ core):
+
+```bash
+pip install .
+```
+
+Build and test the C++ core alone, without Python:
+
+```bash
+cmake -S . -B build-cpp -DBA_BUILD_PYTHON=OFF
+cmake --build build-cpp --parallel
+ctest --test-dir build-cpp --output-on-failure
+```
+
+Run the Python tests with `pip install ".[test]"` followed by `pytest`.
+
 ## Acknowledgements
 
-* The [glm 0.9.9](https://glm.g-truc.net/0.9.9/index.html), [pybind 2.4.3](https://github.com/pybind/pybind11) and [spdlog 1.8.2](https://github.com/gabime/spdlog) libraries are included in the source tree.
+* The [glm 0.9.9](https://glm.g-truc.net/0.9.9/index.html), [spdlog 1.8.2](https://github.com/gabime/spdlog), [fast_double_parser](https://github.com/lemire/fast_double_parser) and [doctest 2.4.11](https://github.com/doctest/doctest) libraries are included in the source tree.
+* The Python bindings are built with [nanobind](https://github.com/wjakob/nanobind), which is installed automatically as a build requirement.
 * Natural sorting of files is carried out with the [NaturalSort](https://github.com/scopeInfinity/NaturalSort) library.
 * [akuukka's quickhull](https://github.com/akuukka/quickhull) library is included in the source tree.

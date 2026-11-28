@@ -53,4 +53,4 @@ wheels/
 .installed.cfg
 *.egg
 MANIFEST
-src/baggianalysis/_version.py
+python/baggianalysis/_version.py
