@@ -23,6 +23,7 @@ Box::Box(const mat3 &h, const vec3 &origin) :
 	}
 
 	_lengths = vec3(h[0][0], h[1][1], h[2][2]);
+	_inverse_lengths = 1. / _lengths;
 	_is_set = true;
 }
 

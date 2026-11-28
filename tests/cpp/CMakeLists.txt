@@ -4,7 +4,10 @@ add_executable(ba_core_tests
 	main.cpp
 	test_box.cpp
 	test_frame.cpp
+	test_io.cpp
+	test_kernels.cpp
 	test_logger.cpp
+	test_observables.cpp
 	test_topology.cpp
 )
 target_link_libraries(ba_core_tests PRIVATE baggianalysis::core)

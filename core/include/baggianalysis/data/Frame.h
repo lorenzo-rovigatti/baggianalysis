@@ -178,6 +178,14 @@ public:
 	 */
 	std::shared_ptr<Frame> copy() const;
 
+	/**
+	 * @brief A new frame that contains only the given rows, in the given order.
+	 *
+	 * Properties and per-frame data are copied, the type map is shared and the topology (if any) is restricted to the
+	 * links whose particles are all selected. Throws if rows contains duplicates or out-of-range indices.
+	 */
+	std::shared_ptr<Frame> subset(const std::vector<int64_t> &rows) const;
+
 private:
 	void _check_layout(const std::string &name, DType dtype, const std::vector<std::size_t> &row_shape) const;
 

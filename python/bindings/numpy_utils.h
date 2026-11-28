@@ -19,6 +19,7 @@
 #include <nanobind/ndarray.h>
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace nanobind::detail {
@@ -103,6 +104,28 @@ std::vector<int64_t> to_indices(nb::handle selection, std::size_t N);
  * reserved) and replaces the old one, if any.
  */
 void assign_property(Frame &frame, const std::string &name, nb::handle value);
+
+/// A numpy array that takes ownership of the given vector
+template<typename T>
+nb::object owning_array(std::vector<T> &&data, std::vector<std::size_t> shape) {
+	auto *holder = new std::vector<T>(std::move(data));
+	nb::capsule owner(holder, [](void *p) noexcept {
+		delete static_cast<std::vector<T> *>(p);
+	});
+	return nb::ndarray<nb::numpy, T>(holder->data(), shape.size(), shape.data(), owner).cast();
+}
+
+/// A (M, 3) numpy array that takes ownership of the given vectors
+nb::object owning_array(std::vector<vec3> &&data);
+
+/// None -> nullopt, otherwise to_indices(selection, N)
+std::optional<std::vector<int64_t>> optional_selection(nb::handle selection, std::size_t N);
+
+/// The rows of an array-like of shape (M, 3)
+std::vector<vec3> vectors_from_array(nb::handle array);
+
+/// The values of an array-like of shape (N,)
+std::vector<double> doubles_from_array(nb::handle array, std::size_t N, const char *what);
 
 } // namespace ba::python
 

@@ -5,8 +5,18 @@ add_library(ba_core STATIC
 	src/data/Builder.cpp
 	src/data/Frame.cpp
 	src/data/Property.cpp
+	src/data/Selection.cpp
 	src/data/Topology.cpp
 	src/data/TypeMap.cpp
+	src/io/OxDNAReader.cpp
+	src/io/OxDNATopology.cpp
+	src/io/Reader.cpp
+	src/io/Trajectory.cpp
+	src/kernels/CellList.cpp
+	src/kernels/pairs.cpp
+	src/kernels/reciprocal.cpp
+	src/observables/RDF.cpp
+	src/observables/StructureFactor.cpp
 	src/utils/Logger.cpp
 )
 add_library(baggianalysis::core ALIAS ba_core)

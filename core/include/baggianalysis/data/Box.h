@@ -12,6 +12,8 @@
 
 #include <glm/common.hpp>
 
+#include <cmath>
+
 namespace ba {
 
 class Box {
@@ -59,7 +61,11 @@ public:
 
 	/// The periodic image of the given distance vector that has the smallest length
 	vec3 minimum_image(const vec3 &delta) const {
-		return delta - glm::round(delta / _lengths) * _lengths;
+		vec3 shifts = delta * _inverse_lengths;
+		for(int d = 0; d < 3; d++) {
+			shifts[d] = _round(shifts[d]);
+		}
+		return delta - shifts * _lengths;
 	}
 
 	/// The periodic image of the given position that lies inside the box, i.e. in [origin, origin + lengths)
@@ -77,9 +83,26 @@ public:
 	}
 
 private:
+	/// Round to the nearest integer (ties to even). It is inlined, unlike std::round, since it is used in hot loops
+	static double _round(double x) {
+#if defined(__FAST_MATH__)
+		// the trick below relies on IEEE arithmetic, which -ffast-math does not guarantee
+		return std::nearbyint(x);
+#else
+		// adding and subtracting 1.5 * 2^52 rounds to an integer in the current (round-to-nearest) mode. It is exact
+		// for |x| < 2^51, which is far beyond any meaningful minimum-image shift
+		constexpr double magic = 6755399441055744.0;
+		if(x > 2251799813685248.0 || x < -2251799813685248.0) {
+			return x;
+		}
+		return (x + magic) - magic;
+#endif
+	}
+
 	mat3 _h = mat3(0.);
 	vec3 _origin = vec3(0.);
 	vec3 _lengths = vec3(0.);
+	vec3 _inverse_lengths = vec3(0.);
 	bool _is_set = false;
 };
 

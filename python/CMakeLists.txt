@@ -17,8 +17,10 @@ find_package(nanobind CONFIG REQUIRED)
 nanobind_add_module(_core
 	bindings/module.cpp
 	bindings/numpy_utils.cpp
+	bindings/bind_analysis.cpp
 	bindings/bind_box.cpp
 	bindings/bind_frame.cpp
+	bindings/bind_io.cpp
 	bindings/bind_logger.cpp
 	bindings/bind_topology.cpp
 )

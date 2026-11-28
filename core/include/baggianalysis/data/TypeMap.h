@@ -10,6 +10,8 @@
 #ifndef BAGGIANALYSIS_DATA_TYPEMAP_H_
 #define BAGGIANALYSIS_DATA_TYPEMAP_H_
 
+#include "../defs.h"
+
 #include <cstdint>
 #include <string>
 #include <unordered_map>
@@ -30,7 +32,7 @@ public:
 
 	bool contains(const std::string &name) const;
 
-	/// The id of the given name. Throws if the name is not in the map
+	/// The id of the given name. Throws NotFoundError if the name is not in the map
 	int32_t id(const std::string &name) const;
 
 	/// The id of the given name, which is added to the map if it is not already there

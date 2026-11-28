@@ -81,7 +81,7 @@ bool Frame::has(const std::string &name) const {
 std::shared_ptr<Property> Frame::property(const std::string &name) {
 	auto it = _properties.find(name);
 	if(it == _properties.end()) {
-		throw std::out_of_range(fmt::format("The frame has no property named '{}'", name));
+		throw NotFoundError(fmt::format("The frame has no property named '{}'", name));
 	}
 	return it->second;
 }
@@ -134,7 +134,7 @@ void Frame::remove_property(const std::string &name) {
 		throw std::invalid_argument(fmt::format("Property '{}' cannot be removed", name));
 	}
 	if(_properties.erase(name) == 0) {
-		throw std::out_of_range(fmt::format("The frame has no property named '{}'", name));
+		throw NotFoundError(fmt::format("The frame has no property named '{}'", name));
 	}
 }
 
@@ -188,6 +188,36 @@ std::shared_ptr<Frame> Frame::copy() const {
 	for(auto &pair : new_frame->_properties) {
 		pair.second = pair.second->clone();
 	}
+	return new_frame;
+}
+
+std::shared_ptr<Frame> Frame::subset(const std::vector<int64_t> &rows) const {
+	std::vector<bool> seen(_N, false);
+	std::vector<std::size_t> unsigned_rows;
+	unsigned_rows.reserve(rows.size());
+	for(auto row : rows) {
+		if(row < 0 || static_cast<std::size_t>(row) >= _N) {
+			throw std::out_of_range(fmt::format("Particle index {} is out of range (the frame contains {} particles)", row, _N));
+		}
+		if(seen[row]) {
+			throw std::invalid_argument(fmt::format("Particle index {} appears more than once", row));
+		}
+		seen[row] = true;
+		unsigned_rows.push_back(row);
+	}
+
+	auto new_frame = std::make_shared<Frame>(rows.size(), _type_map);
+	new_frame->_box = _box;
+	new_frame->_time = _time;
+	new_frame->_step = _step;
+	new_frame->_attributes = _attributes;
+	for(const auto &pair : _properties) {
+		new_frame->_properties[pair.first] = pair.second->take_rows(unsigned_rows);
+	}
+	if(_topology != nullptr) {
+		new_frame->_topology = std::make_shared<Topology>(_topology->subset(rows));
+	}
+
 	return new_frame;
 }
 

@@ -25,6 +25,22 @@ Topology::Topology(std::size_t n_particles, Bonds bonds, Angles angles, Dihedral
 	_compute_molecules();
 }
 
+Topology Topology::subset(const std::vector<int64_t> &rows) const {
+	std::vector<int64_t> new_index(_n_particles, -1);
+	for(std::size_t k = 0; k < rows.size(); k++) {
+		int64_t row = rows[k];
+		if(row < 0 || static_cast<std::size_t>(row) >= _n_particles) {
+			throw std::out_of_range(fmt::format("Particle index {} is out of range (the topology refers to {} particles)", row, _n_particles));
+		}
+		if(new_index[row] != -1) {
+			throw std::invalid_argument(fmt::format("Particle index {} appears more than once", row));
+		}
+		new_index[row] = k;
+	}
+
+	return Topology(rows.size(), _bonds.remapped(new_index), _angles.remapped(new_index), _dihedrals.remapped(new_index), _impropers.remapped(new_index));
+}
+
 template<std::size_t K>
 void Topology::_validate(LinkList<K> &links, const char *kind) {
 	if(links.types.empty() && !links.particles.empty()) {

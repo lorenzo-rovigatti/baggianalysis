@@ -127,6 +127,42 @@ std::shared_ptr<Property> property_from_array(nb::handle array, DType dtype) {
 	return property;
 }
 
+nb::object owning_array(std::vector<vec3> &&data) {
+	auto *holder = new std::vector<vec3>(std::move(data));
+	nb::capsule owner(holder, [](void *p) noexcept {
+		delete static_cast<std::vector<vec3> *>(p);
+	});
+	std::size_t shape[2] = { holder->size(), 3 };
+	return nb::ndarray<nb::numpy, double>(reinterpret_cast<double *>(holder->data()), 2, shape, owner).cast();
+}
+
+std::optional<std::vector<int64_t>> optional_selection(nb::handle selection, std::size_t N) {
+	if(selection.is_none()) {
+		return std::nullopt;
+	}
+	return to_indices(selection, N);
+}
+
+std::vector<vec3> vectors_from_array(nb::handle input) {
+	nb::object array = as_contiguous(input, "float64");
+	auto shape = array_shape(array);
+	if(shape.size() != 2 || shape[1] != 3) {
+		throw nb::value_error("Expected an array of shape (M, 3)");
+	}
+	auto data = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(array).data();
+	const vec3 *vectors = reinterpret_cast<const vec3 *>(data);
+	return std::vector<vec3>(vectors, vectors + shape[0]);
+}
+
+std::vector<double> doubles_from_array(nb::handle input, std::size_t N, const char *what) {
+	nb::object array = as_contiguous(input, "float64");
+	if(array_shape(array) != std::vector<std::size_t> { N }) {
+		throw nb::value_error(fmt::format("{} must have shape ({},)", what, N).c_str());
+	}
+	auto data = nb::cast<nb::ndarray<const double, nb::c_contig, nb::device::cpu>>(array).data();
+	return std::vector<double>(data, data + N);
+}
+
 std::vector<int64_t> to_indices(nb::handle selection, std::size_t N) {
 	nb::object array = as_array(selection);
 	if(nb::cast<std::string>(array.attr("dtype").attr("kind")) == "b") {

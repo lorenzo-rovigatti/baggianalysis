@@ -7,6 +7,7 @@
 #include "numpy_utils.h"
 
 #include <baggianalysis/data/Frame.h>
+#include <baggianalysis/data/Selection.h>
 #include <baggianalysis/data/Topology.h>
 
 #include <nanobind/operators.h>
@@ -177,6 +178,25 @@ one containing the single type "0" is created.
 		.def_prop_ro("properties", [](nb::handle self) {
 				return PropertyTable { nb::borrow(self), nb::cast<Frame *>(self) };
 			}, "A dict-like view of all the properties.")
+		.def("select", [](const Frame &f, std::optional<std::vector<std::string>> types) {
+				Selection selection = types.has_value() ? select_types(f, *types) : select_all(f);
+				return owning_array(std::move(selection), { selection.size() });
+			}, "types"_a.none() = nb::none(), R"doc(
+The indices of the particles that satisfy all the given criteria, as an int64 array. With no criteria, all particles
+are selected.
+
+Parameters
+----------
+types : list of str, optional
+    Select the particles that have one of these types. Raises KeyError if a type is not in the type map.
+)doc")
+		.def("subset", [](const Frame &f, nb::handle selection) {
+				return f.subset(to_indices(selection, f.N()));
+			}, "selection"_a, R"doc(
+A new frame that contains only the selected particles (given as indices or as a boolean mask), in the given order.
+Properties and per-frame data are copied, the type map is shared and the topology (if any) keeps only the links
+whose particles are all selected.
+)doc")
 		.def("copy", &Frame::copy, "A deep copy of the frame. The type map and the topology are shared.")
 		.def("__copy__", &Frame::copy)
 		.def("__deepcopy__", [](const Frame &f, nb::handle) { return f.copy(); }, "memo"_a)

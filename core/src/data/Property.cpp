@@ -51,6 +51,12 @@ std::shared_ptr<Property> Property::clone() const {
 	return std::make_shared<Property>(*this);
 }
 
+std::shared_ptr<Property> Property::take_rows(const std::vector<std::size_t> &rows) const {
+	auto result = clone();
+	result->_keep_rows(rows);
+	return result;
+}
+
 void Property::_append_row() {
 	std::visit([this](auto &vec) {
 		vec.resize(vec.size() + _row_size);

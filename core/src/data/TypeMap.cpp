@@ -26,7 +26,7 @@ bool TypeMap::contains(const std::string &name) const {
 int32_t TypeMap::id(const std::string &name) const {
 	auto it = _ids.find(name);
 	if(it == _ids.end()) {
-		throw std::out_of_range(fmt::format("Unknown type '{}'", name));
+		throw NotFoundError(fmt::format("Unknown type '{}'", name));
 	}
 	return it->second;
 }

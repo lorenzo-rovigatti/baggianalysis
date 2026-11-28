@@ -10,30 +10,6 @@
 
 namespace ba {
 
-namespace {
-
-/// Keep only the links whose particles are all kept, and update their indices
-template<std::size_t K>
-void filter_links(LinkList<K> &links, const std::vector<int64_t> &new_index) {
-	LinkList<K> kept;
-	kept.type_map = links.type_map;
-	for(std::size_t i = 0; i < links.size(); i++) {
-		std::array<int64_t, K> updated;
-		bool keep = true;
-		for(std::size_t k = 0; k < K && keep; k++) {
-			updated[k] = new_index[links.particles[i][k]];
-			keep = updated[k] != -1;
-		}
-		if(keep) {
-			kept.particles.push_back(updated);
-			kept.types.push_back(links.types[i]);
-		}
-	}
-	links = std::move(kept);
-}
-
-} // namespace
-
 Builder::Builder(const Box &box) :
 				_box(box) {
 	Frame empty(0);
@@ -116,10 +92,10 @@ void Builder::remove_particles(const std::vector<int64_t> &rows) {
 		pair.second->_keep_rows(kept_rows);
 	}
 
-	filter_links(_bonds, new_index);
-	filter_links(_angles, new_index);
-	filter_links(_dihedrals, new_index);
-	filter_links(_impropers, new_index);
+	_bonds = _bonds.remapped(new_index);
+	_angles = _angles.remapped(new_index);
+	_dihedrals = _dihedrals.remapped(new_index);
+	_impropers = _impropers.remapped(new_index);
 
 	_ids_in_use.clear();
 	_max_id = -1;

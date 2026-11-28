@@ -44,6 +44,29 @@ struct LinkList {
 		particles.push_back(link);
 		types.push_back(type_map.add(type));
 	}
+
+	/**
+	 * @brief The links whose particles all survive a re-indexing, with updated indices.
+	 *
+	 * new_index[i] is the new index of the particle with (old) index i, or -1 if the particle has been removed.
+	 */
+	LinkList remapped(const std::vector<int64_t> &new_index) const {
+		LinkList kept;
+		kept.type_map = type_map;
+		for(std::size_t i = 0; i < particles.size(); i++) {
+			std::array<int64_t, K> updated;
+			bool keep = true;
+			for(std::size_t k = 0; k < K && keep; k++) {
+				updated[k] = new_index[particles[i][k]];
+				keep = updated[k] != -1;
+			}
+			if(keep) {
+				kept.particles.push_back(updated);
+				kept.types.push_back(types[i]);
+			}
+		}
+		return kept;
+	}
 };
 
 // links are viewed as [M, K] arrays of int64
@@ -99,6 +122,14 @@ public:
 	std::size_t n_molecules() const {
 		return _n_molecules;
 	}
+
+	/**
+	 * @brief The topology of a subset of the particles.
+	 *
+	 * Particle rows[k] becomes particle k. Only the links whose particles are all in rows are kept. Throws if rows
+	 * contains duplicates or out-of-range indices.
+	 */
+	Topology subset(const std::vector<int64_t> &rows) const;
 
 private:
 	template<std::size_t K>

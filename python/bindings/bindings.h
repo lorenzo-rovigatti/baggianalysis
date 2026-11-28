@@ -14,8 +14,10 @@ namespace nb = nanobind;
 
 namespace ba::python {
 
+void bind_analysis(nb::module_ &m);
 void bind_box(nb::module_ &m);
 void bind_frame(nb::module_ &m);
+void bind_io(nb::module_ &m);
 void bind_logger(nb::module_ &m);
 void bind_topology(nb::module_ &m);
 

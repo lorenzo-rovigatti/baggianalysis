@@ -89,6 +89,9 @@ public:
 	/// A deep copy
 	std::shared_ptr<Property> clone() const;
 
+	/// A new property that contains only the given rows, in the given order. Indices are not checked
+	std::shared_ptr<Property> take_rows(const std::vector<std::size_t> &rows) const;
+
 	/// True if dtype and row shape are the same
 	bool same_layout(const Property &other) const {
 		return _dtype == other._dtype && _row_shape == other._row_shape;
